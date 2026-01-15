@@ -75,18 +75,11 @@ export const SignIn = async (req, res) => {
   }
 };
 
-
-export const SignOut = async (req,res) => {
-
-    try {
-
-        res.clearCookie("token")
-        return res.status(200).json({ message: "Logout Successfully" });
-        
-    } catch (error) {
-
-        return res.status(500).json(`sign out error ${error}`);
-        
-    }
-    
-}
+export const SignOut = async (req, res) => {
+  try {
+    res.clearCookie("token");
+    return res.status(200).json({ message: "Logout Successfully" });
+  } catch (error) {
+    return res.status(500).json(`sign out error ${error}`);
+  }
+};
