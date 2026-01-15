@@ -2,7 +2,7 @@ import User from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 import genToken from "../utils/token.js";
 
-const SignUp = async (req, res) => {
+export const SignUp = async (req, res) => {
   try {
     const { fullName, email, password, mobile, role } = req.body;
 
@@ -46,4 +46,47 @@ const SignUp = async (req, res) => {
   }
 };
 
-export default SignUp;
+export const SignIn = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(400).json({ message: "User Doesnot Found!!" });
+    }
+
+    const isPassMatch = await bcrypt.compare(password, user.password);
+
+    if (!isPassMatch) {
+      return res.status(400).json({ message: "Incorrect Password!!" });
+    }
+
+    const token = await genToken(user._id);
+    res.cookie("token", token, {
+      secure: false,
+      sameSite: "strict",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      httpOnly: true,
+    });
+
+    return res.status(200).json(user);
+  } catch (error) {
+    return res.status(500).json(`SignIn error ${error}`);
+  }
+};
+
+
+export const SignOut = async (req,res) => {
+
+    try {
+
+        res.clearCookie("token")
+        return res.status(200).json({ message: "Logout Successfully" });
+        
+    } catch (error) {
+
+        return res.status(500).json(`sign out error ${error}`);
+        
+    }
+    
+}
