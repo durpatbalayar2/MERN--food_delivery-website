@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+:root {
+  --prim: #ff7a00;
+  --bgClr: #fff9f6;
+  --hoverClr:#e64323;
+  --gray: #6b6b6b;
+  --success: #2e7d32;
+  --border: #ddd;
+  --white: #fff;
+}
