@@ -3,17 +3,80 @@ import { IoIosArrowRoundBack } from "react-icons/io";
 import { FaRegEye } from "react-icons/fa";
 import { FaEyeSlash } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { serverUrl } from "../App";
+import { ClipLoader } from "react-spinners";
 
 function ForgotPassword() {
-  const [step, setStep] = useState(3);
+  const [step, setStep] = useState(1);
   const [showNewPassword, setShowNewPassword] = useState("");
   const [showConfirmPassword, setShowConfirmPassword] = useState("");
   const [email, setEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
-   const [confirmPassword, setConfirmPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [otp, setOtp] = useState("");
+  const [err, setErr] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
+
+  const handleSendOtp = async () => {
+    setLoading(true);
+    try {
+      const result = await axios.post(
+        `${serverUrl}/api/auth/send-otp`,
+        { email },
+        { withCredentials: true }
+      );
+      console.log(result);
+      setStep(2);
+      setErr("");
+      setLoading(false);
+    } catch (error) {
+      setErr(error?.response?.data?.message);
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    setLoading(true);
+    try {
+      const result = await axios.post(
+        `${serverUrl}/api/auth/verify-otp`,
+        { email, otp },
+        { withCredentials: true }
+      );
+      console.log(result);
+      setStep(3);
+      setErr("");
+      setLoading(false);
+    } catch (error) {
+      setErr(error?.response?.data?.message);
+      setLoading(false);
+    }
+  };
+
+  const handleResetPassword = async () => {
+    if (newPassword != confirmPassword) {
+      return null;
+    }
+    setLoading(true);
+    try {
+      const result = await axios.post(
+        `${serverUrl}/api/auth/reset-password`,
+        { email, newPassword },
+        { withCredentials: true }
+      );
+      console.log(result);
+      navigate("/signin");
+      setErr("");
+      setLoading(false);
+    } catch (error) {
+      setErr(error?.response?.data?.message);
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="flex w-full items-center justify-center min-h-screen p-4 bg-(--bgClr)">
       <div className="bg-white rounded-xl shadow-lg w-full max-w-md p-8">
@@ -44,11 +107,18 @@ function ForgotPassword() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email "
+              required
             />
 
-            <button className="  font-semibold  mt-4  w-full bg-orange-500 hover:bg-orange-600 active:scale-90 text-white py-2 rounded-lg cursor-pointer  transition-all ease-linear duration-300">
-              Send OTP
+            <button
+              onClick={handleSendOtp}
+              className="  font-semibold  mt-4  w-full bg-orange-500 hover:bg-orange-600 active:scale-90 text-white py-2 rounded-lg cursor-pointer  transition-all ease-linear duration-300"
+              disabled={loading}
+            >
+              {loading ? <ClipLoader size={20} color="white" /> : "Send OTP"}
+              
             </button>
+            {err && <p className="text-red-500 text-center">*{err}</p>}
           </div>
         )}
 
@@ -68,11 +138,18 @@ function ForgotPassword() {
               value={otp}
               onChange={(e) => setOtp(e.target.value)}
               placeholder=" OTP "
+              required
             />
 
-            <button className="  font-semibold  mt-4  w-full bg-orange-500 hover:bg-orange-600 active:scale-90 text-white py-2 rounded-lg cursor-pointer  transition-all ease-linear duration-300">
-              Verify
+            <button
+              onClick={handleVerifyOtp}
+              className="  font-semibold  mt-4  w-full bg-orange-500 hover:bg-orange-600 active:scale-90 text-white py-2 rounded-lg cursor-pointer  transition-all ease-linear duration-300"
+              disabled={loading}
+            >
+              {loading ? <ClipLoader size={20} color="white" /> : "Verify"}
+              
             </button>
+            {err && <p className="text-red-500 text-center">*{err}</p>}
           </div>
         )}
 
@@ -90,6 +167,7 @@ function ForgotPassword() {
                   onChange={(e) => setNewPassword(e.target.value)}
                   type={`${showNewPassword ? "text" : "password"}`}
                   placeholder="Enter a new password "
+                  required
                 />
 
                 <button
@@ -113,6 +191,7 @@ function ForgotPassword() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   type={`${showConfirmPassword ? "text" : "password"}`}
                   placeholder="Confirm password "
+                  required
                 />
 
                 <button
@@ -124,9 +203,19 @@ function ForgotPassword() {
               </div>
             </div>
 
-            <button className="  font-semibold  mt-4  w-full bg-orange-500 hover:bg-orange-600 active:scale-90 text-white py-2 rounded-lg cursor-pointer  transition-all ease-linear duration-300">
-              Reset Password
+            <button
+              onClick={handleResetPassword}
+              className="  font-semibold  mt-4  w-full bg-orange-500 hover:bg-orange-600 active:scale-90 text-white py-2 rounded-lg cursor-pointer  transition-all ease-linear duration-300"
+              disabled={loading}
+            >
+              {loading ? (
+                <ClipLoader size={20} color="white" />
+              ) : (
+                "Reset Password"
+              )}
+              
             </button>
+            {err && <p className="text-red-500 text-center">*{err}</p>}
           </div>
         )}
       </div>

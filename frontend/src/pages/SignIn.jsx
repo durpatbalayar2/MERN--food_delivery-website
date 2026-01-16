@@ -5,23 +5,22 @@ import { FcGoogle } from "react-icons/fc";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { serverUrl } from "../App";
+import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { auth } from "../../firebase";
+import { ClipLoader } from "react-spinners";
 
 function SignIn() {
   const [showPassword, setShowPassword] = useState(false);
-
   const [email, setEmail] = useState("");
-
   const [password, setPassword] = useState("");
+  const [err, setErr] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
 
   const formHandler = async (e) => {
     e.preventDefault();
-
-    if (!email || !password) {
-      alert("Please fill all fields");
-      return;
-    }
+    setLoading(true);
 
     try {
       const result = await axios.post(
@@ -37,10 +36,32 @@ function SignIn() {
       console.log(result);
 
       setEmail("");
-
       setPassword("");
+      setErr("");
+      setLoading(false);
     } catch (error) {
-      console.log(error);
+      setErr(error?.response?.data?.message);
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleAuth = async () => {
+    const provider = new GoogleAuthProvider();
+    const result = await signInWithPopup(auth, provider);
+
+    try {
+      const { data } = await axios.post(
+        `${serverUrl}/api/auth/google-auth`,
+        {
+          email: result.user.email,
+        },
+        { withCredentials: true }
+      );
+
+      console.log(data);
+      setErr("");
+    } catch (error) {
+      setErr(error?.response?.data?.message);
     }
   };
 
@@ -70,6 +91,7 @@ function SignIn() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Enter your email "
+            required
           />
 
           <label className=" font-semibold mt-3 " htmlFor="password">
@@ -83,6 +105,7 @@ function SignIn() {
               onChange={(e) => setPassword(e.target.value)}
               type={`${showPassword ? "text" : "password"}`}
               placeholder="Enter your password "
+              required
             />
 
             <button
@@ -104,12 +127,18 @@ function SignIn() {
           <button
             className="  font-semibold  mt-3 bg-orange-500 hover:bg-orange-600 active:scale-90 text-white py-2 rounded-lg cursor-pointer  transition-all ease-linear duration-300"
             type="submit"
+            disabled={loading}
           >
-            Sign In
+            {loading ? <ClipLoader size={20} color="white" /> : "Sign In"}
           </button>
         </form>
 
-        <button className="w-full mt-4 flex items-center justify-center gap-2 border border-gray-400 rounded-lg p-2 hover:bg-gray-200 font-semibold transition-all ease-linear duration-150 cursor-pointer ">
+        {err && <p className="text-red-500 text-center">*{err}</p>}
+
+        <button
+          onClick={handleGoogleAuth}
+          className="w-full mt-4 flex items-center justify-center gap-2 border border-gray-400 rounded-lg p-2 hover:bg-gray-200 font-semibold transition-all ease-linear duration-150 cursor-pointer "
+        >
           <FcGoogle size={23} />
           <span>Sign in with Google</span>
         </button>

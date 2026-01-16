@@ -1,10 +1,19 @@
 import express from "express";
-import { SignIn, SignOut, SignUp } from "../controllers/auth.controllers.js";
+import { googleAuth, resetPassword, sendOtp, SignIn, SignOut, SignUp, verifyOtp } from "../controllers/auth.controllers.js";
 
-const authRoutes = express.Router();
+const authRouter = express.Router();
 
-authRoutes.post("/signup", SignUp);
-authRoutes.post("/signin", SignIn);
-authRoutes.get("/signout", SignOut);
+authRouter.post("/signup", SignUp);
+authRouter.post("/signin", SignIn);
+authRouter.get("/signout", SignOut);
 
-export default authRoutes;
+authRouter.post("/send-otp", sendOtp);
+authRouter.post("/verify-otp", verifyOtp);
+authRouter.post("/reset-password", resetPassword);
+
+authRouter.post("/google-auth", googleAuth);
+
+
+
+
+export default authRouter;
