@@ -3,10 +3,12 @@ import { FaRegEye } from "react-icons/fa";
 import { FaEyeSlash } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { serverUrl } from "../App";
 
 function SignUp() {
   const [showPassword, setShowPassword] = useState(false);
-  const [role, setRole] = useState(" ");
+  const [role, setRole] = useState("");
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -15,15 +17,37 @@ function SignUp() {
 
   const navigate = useNavigate();
 
-  const formHandler = (e) => {
+  const formHandler = async (e) => {
     e.preventDefault();
 
-    console.log(fullName, email, mobile, password, role);
-    setFullName("");
-    setEmail("");
-    setMobile("");
-    setPassword("");
-    setRole("");
+    if (!fullName || !email || !mobile || !password || !role) {
+      alert("Please fill all fields");
+      return;
+    }
+
+    try {
+      const result = await axios.post(
+        `${serverUrl}/api/auth/signup`,
+        {
+          fullName,
+          email,
+          password,
+          mobile,
+          role,
+        },
+        {
+          withCredentials: true,
+        }
+      );
+      console.log(result);
+      setFullName("");
+      setEmail("");
+      setMobile("");
+      setPassword("");
+      setRole("");
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   return (
@@ -38,7 +62,7 @@ function SignUp() {
         </p>
 
         <form
-          onSubmit={(e) => formHandler(e)}
+          onSubmit={(e)=>formHandler(e)}
           className=" mb-4 mt-1 flex gap-1 flex-col"
         >
           <label className=" font-semibold" htmlFor="name">

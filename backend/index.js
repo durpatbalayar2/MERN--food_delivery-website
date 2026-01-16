@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 dotenv.config();
 import connectDb from "./config/db.js";
 import cookieParser from "cookie-parser";
-import authRoute from "./routes/auth.routes.js";
+import authRoutes from "./routes/auth.routes.js";
 import cors from "cors";
 const app = express();
 app.use(
@@ -16,7 +16,7 @@ app.use(
 // Middleware
 app.use(express.json());
 app.use(cookieParser());
-app.use("/api/auth", authRoute);
+app.use("/api/auth", authRoutes);
 
 // Server Path
 const port = process.env.PORT || 5000;
