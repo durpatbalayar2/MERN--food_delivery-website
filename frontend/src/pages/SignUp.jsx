@@ -8,6 +8,8 @@ import { serverUrl } from "../App";
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { auth } from "../../firebase";
 import { ClipLoader } from "react-spinners";
+import { useDispatch } from "react-redux";
+import { setUserData } from "../../redux/userSlice";
 
 function SignUp() {
   const [showPassword, setShowPassword] = useState(false);
@@ -22,6 +24,7 @@ function SignUp() {
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const formHandler = async (e) => {
     e.preventDefault();
@@ -40,9 +43,9 @@ function SignUp() {
         },
         {
           withCredentials: true,
-        }
+        },
       );
-      console.log(result);
+      dispatch(setUserData(result.data));
       setFullName("");
       setEmail("");
       setMobile("");
@@ -72,9 +75,9 @@ function SignUp() {
           role,
           mobile,
         },
-        { withCredentials: true }
+        { withCredentials: true },
       );
-      console.log(data);
+      dispatch(setUserData(data));
     } catch (error) {
       setErr(error?.response?.data?.message);
     }
