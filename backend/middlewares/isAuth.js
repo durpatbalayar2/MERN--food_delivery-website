@@ -6,7 +6,7 @@ const isAuth = async (req, res, next) => {
     const decodeToken = jwt.verify(token, process.env.JWT_SECRET);
     if (!decodeToken)
       return res.status(400).json({ message: "Token not Verify" });
-   
+
     req.userId = decodeToken.userId;
     next();
   } catch (error) {
